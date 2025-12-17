@@ -48,7 +48,7 @@ class Logger(Record):
         ).delete()
 
     def __str__(self):
-        return str((getattr(self, "logger", None)) or "__unknown__")
+        return str((getattr(self, "name", None)) or "__unknown__")
 
     def __repr__(self):
         # return str(self)
@@ -84,7 +84,7 @@ class Logger(Record):
 
     def _url_create(self):
         """General self._url create"""
-        url = f"{self._ep_url}/{self._config['logger']}"
+        url = f"{self._ep_url}/{self._config['name']}"
         return url
 
 
@@ -117,7 +117,7 @@ class Logging(Endpoint):
             session=self.api.session,
         )
 
-        return [self._response_loader(i) for i in req.get()["loggingLevels"]]
+        return [self._response_loader(i) for i in req.get()]
 
     def filter(self, **kwargs) -> list[Logger]:
         """Retrieve a filtered list of Loggers
@@ -142,7 +142,7 @@ class Logging(Endpoint):
             l = dict(logger).copy()
             k = kwargs.copy()
             if name:
-                if name in l.get("logger"):
+                if name in l.get("name"):
                     del k["logger"]
                     del l["logger"]
                     if k.items() <= l.items():
@@ -169,30 +169,39 @@ class Logging(Endpoint):
             com.fm.sm
         """
 
-        logger_all = self.all()
         try:
-            # Only getting exact matches
-            id = args[0]
-            logger_l = [logger for logger in logger_all if logger.logger == id]
-            if len(logger_l) == 1:
-                return logger_l[0]
-            else:
-                raise SmLoggingError(f"The requested logger: {id} could not be found")
+            key = str(args[0])
         except IndexError:
-            id = None
+            key = None
 
-        if not id:
-            filter_lookup = self.filter(**kwargs)
+        if not key:
+            if kwargs:
+                filter_lookup = self.filter(**kwargs)
+            else:
+                filter_lookup = self.filter(*args)
             if filter_lookup:
                 if len(filter_lookup) > 1:
                     raise ValueError(
-                        "get() returned more than one result."
-                        "Check the kwarg(s) passed are valid or"
-                        "use filter() or all() instead."
+                        "get() returned more than one result. "
+                        "Check that the kwarg(s) passed are valid for this "
+                        "endpoint or use filter() or all() instead."
                     )
                 else:
                     return filter_lookup[0]
             return None
+
+        req = Request(
+            base=self.url,
+            key=key,
+            session=self.api.session,
+        )
+
+        resp = req.get()
+
+        if isinstance(resp, dict):
+            return self._response_loader(resp)
+        else:
+            raise SmLoggingError(f"No such logger {key}")
 
     def reset(self) -> RequestResponse:
         """Reset all loggers to their default values
