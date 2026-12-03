@@ -14,9 +14,9 @@ along with a valid username and password.
 
 ::
 
-    >>> fm = fmapi.api('saffron', verify=False).auth('firemon', 'firemon')
+    >>> fm = fmapi.api('fm.example.com', verify=False).auth('firemon', 'firemon')
     >>> fm
-    <Firemon(host='saffron', version='9.12.0')>
+    <Firemon(host='fm.example.com', version='9.12.0')>
 
 FireMon has a number of applications such as Security Manager (sm) and Policy Planner (pp)
 and each has its own API. Each of these applications, once authed, are available from the
@@ -30,9 +30,9 @@ queries.
 ::
     
     >>> fm.sm.app_url
-    'https://tuna-9-13-1-aio/securitymanager/api'
+    'https://fm.example.com/securitymanager/api'
     >>> fm.sm.domain_url
-    'https://tuna-9-13-1-aio/securitymanager/api/domain/1'
+    'https://fm.example.com/securitymanager/api/domain/1'
 
     >>> fm.sm.request(key="collector").get()
     [{'changeThreads': 5, 'commandProcessorMinThreads': 1, 'commandProcessorMaxThreads': 5, 'eventDispatcherThreads': 0, <snip...>]
@@ -141,7 +141,7 @@ Return a list of all the devices currently configured on the SIP instance.
 ::
 
     >>> fm.sm.devices.all()
-    [<Device(asa-2961.lab.firemon.com)>, <Device(ASA5505-8-3-2)>, <Device(ASA5525_admin)>, <Device(ASA5525_ciscofw2)>, <Device(ASA5525_fm-dev-net-op1-v01i)>, <Device(asav22-67)>,...]
+    [<Device(asa-1.example.com)>, <Device(ASA5505-8-3-2)>, <Device(ASA5525_admin)>, <Device(ASA5525_context2)>, <Device(ASA5525_context1)>, <Device(ASAv-1)>,...]
 
 
 **Devices: Filter**
@@ -153,9 +153,9 @@ is ok.
 ::
 
     >>> fm.sm.devices.filter(mgmtip='192.168.200')
-    [<Device(asa-2961.lab.firemon.com)>]
+    [<Device(asa-1.example.com)>]
     >>> fm.sm.devices.filter(vendors='Cisco')
-    [<Device(asa-2961.lab.firemon.com)>, <Device(ASA5505-8-3-2)>, <Device(ASA5525_admin)>, <Device(ASA5525_ciscofw2)>, <Device(ASA5525_fm-dev-net-op1-v01i)>...]
+    [<Device(asa-1.example.com)>, <Device(ASA5505-8-3-2)>, <Device(ASA5525_admin)>, <Device(ASA5525_context2)>, <Device(ASA5525_context1)>...]
 
 
 **Devices: Get**
@@ -167,7 +167,7 @@ name also works.
 
     >>> dev = fm.sm.devices.get(44)
     >>> dev
-    <Device(asa-2961.lab.firemon.com)>
+    <Device(asa-1.example.com)>
     >>> dev = fm.sm.devices.get('vSRX-3')
     >>> dev
     <Device(vSRX-3)>

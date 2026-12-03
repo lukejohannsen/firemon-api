@@ -44,8 +44,10 @@ htmlcov/
 .coverage
 .coverage.*
 .cache
+.pytest_cache/
 nosetests.xml
 coverage.xml
+report.xml
 *,cover
 .hypothesis/
 
@@ -99,3 +101,8 @@ ENV/
 
 # scm version
 version.py
+
+# A person's own assistant settings.
+.claude/settings.local.json
+.claude/*.local.*
+CLAUDE.local.md

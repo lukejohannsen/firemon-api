@@ -61,14 +61,14 @@ class UserTag(Record):
 
     def save(self) -> bool:
         """Saves changes to an existing user tag.
-        
+
         Override the default save() method because the FireMon API
         expects PUT /domain/{domainId}/usertag (without ID in path)
         rather than PUT /domain/{domainId}/usertag/{id}
-        
+
         Returns:
             bool: True if PUT request was successful.
-            
+
         Examples:
             >>> tag = fm.sm.usertags.get(1)
             >>> tag.name = 'Updated Production'
@@ -79,7 +79,7 @@ class UserTag(Record):
             diff = self._diff()
             if diff:
                 serialized = self.serialize()
-                
+
                 req = Request(
                     base=self._ep_url,
                     session=self._session,
@@ -163,7 +163,11 @@ class UserTags(Endpoint):
                         "endpoint or use filter() or all() instead."
                     )
                 else:
-                    return filter_lookup[0] if isinstance(filter_lookup, list) else filter_lookup
+                    return (
+                        filter_lookup[0]
+                        if isinstance(filter_lookup, list)
+                        else filter_lookup
+                    )
             return None
 
     def filter(self, *args, **kwargs):
@@ -202,7 +206,10 @@ class UserTags(Endpoint):
             q = f"name~'{value}'"
 
         # If no 'q' and no recognized SM query params were provided, fall back to the base implementation
-        recognized = any(x is not None for x in [q, only_editable, sort, page, page_size, name, name_like])
+        recognized = any(
+            x is not None
+            for x in [q, only_editable, sort, page, page_size, name, name_like]
+        )
         if not recognized:
             return super().filter(*args, **original_kwargs)
 
@@ -255,7 +262,9 @@ class UserTags(Endpoint):
         if color is not None:
             data["color"] = color
         if sharedUserGroups is not None:
-            data["sharedUserGroups"] = [{"id": str(group.id)} for group in sharedUserGroups]
+            data["sharedUserGroups"] = [
+                {"id": str(group.id)} for group in sharedUserGroups
+            ]
 
         req = Request(
             base=self.url,
@@ -285,7 +294,9 @@ class UserTags(Endpoint):
         conf["sharedUserGroups"] = []
         return conf
 
-    def associate(self, user_tags: list[UserTag], tagType: UserTagType, matchId: UUID) -> bool:
+    def associate(
+        self, user_tags: list[UserTag], tagType: UserTagType, matchId: UUID
+    ) -> bool:
         """Associate a given list of usertags with an object. Not mentioned usertags will be removed.
 
         Parameters:
@@ -307,7 +318,14 @@ class UserTags(Endpoint):
             True
         """
         data = {
-            "userTags": [{"id": int(tag.id), "name": str(tag.name), "domainId": (tag.domainId if hasattr(tag, "domainId") else 1)} for tag in user_tags],
+            "userTags": [
+                {
+                    "id": int(tag.id),
+                    "name": str(tag.name),
+                    "domainId": (tag.domainId if hasattr(tag, "domainId") else 1),
+                }
+                for tag in user_tags
+            ],
             "tagType": tagType,
             "matchId": str(matchId),
         }

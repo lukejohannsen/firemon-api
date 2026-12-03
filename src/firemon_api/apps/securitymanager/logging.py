@@ -48,7 +48,11 @@ class Logger(Record):
         ).delete()
 
     def __str__(self):
-        return str((getattr(self, "name", None)) or (getattr(self, "logger", None)) or "__unknown__")
+        return str(
+            (getattr(self, "name", None))
+            or (getattr(self, "logger", None))
+            or "__unknown__"
+        )
 
     def __repr__(self):
         # return str(self)
@@ -84,7 +88,7 @@ class Logger(Record):
 
     def _url_create(self):
         """General self._url create"""
-        if 'name' in self._config:
+        if "name" in self._config:
             url = f"{self._ep_url}/{self._config['name']}"
         else:
             url = f"{self._ep_url}/{self._config['logger']}"

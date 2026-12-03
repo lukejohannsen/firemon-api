@@ -7,7 +7,6 @@ from firemon_api.core.app import App
 from firemon_api.core.query import Request
 from firemon_api.core.utils import Hashabledict
 
-
 log = logging.getLogger(__name__)
 
 

@@ -6,7 +6,7 @@ FireMon is broken out into a number of applications. Each application gets auto-
 ::
 
     >>> import firemon_api as fmapi
-    >>> fm = fmapi.auth("goldfin-9-13-0", verify=False).auth('admin', 's3cr3t')
+    >>> fm = fmapi.api("fm.example.com", verify=False).auth('admin', 's3cr3t')
     >>> fm.sm.devices.all()
 
 

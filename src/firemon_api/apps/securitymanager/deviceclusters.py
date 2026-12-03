@@ -24,7 +24,7 @@ class DeviceCluster(Record):
 
         >>> cluster = fm.sm.deviceclusters.get(name="my cluster")
         >>> cluster.devices()
-        [<Device(F5-V13-1)>, <Device(NS-5XP)>, <Device(cp-r8030-fw-d1-2)>]
+        [<Device(F5-V13-1)>, <Device(NS-5XP)>, <Device(CP-R80-1)>]
     """
 
     _ep_name = "cluster"

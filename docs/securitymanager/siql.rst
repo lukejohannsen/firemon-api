@@ -15,7 +15,7 @@ any quotation marks that will be used in the string if applicable.
 ::
 
     import firemon_api as fmapi
-    fm = fmapi.api('carebear-aio', verify=False).auth('firemon', 'firemon')
+    fm = fmapi.api('fm.example.com', verify=False).auth('firemon', 'firemon')
     s = fm.sm.siql.secrule('device{id=91} | fields(usage(), objUsage())')  # string of SIQL for secrule EP
     for rule in s:
     print('Rule: {} : Usage {}'.format(rule, rule.hitCount))

@@ -56,7 +56,7 @@ class Siql(object):
         Examples:
 
             >>> import firemon_api as fmapi
-            >>> fm = fmapi.api('carebear-aio', 'firemon', 'firemon')
+            >>> fm = fmapi.api('fm.example.com').auth('firemon', 'firemon')
             >>> s = fm.sm.siql._raw(
                             'device{id=91} | fields(usage(), objUsage())',
                             'secrule/paged-search')

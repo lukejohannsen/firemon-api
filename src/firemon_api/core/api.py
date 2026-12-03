@@ -32,7 +32,7 @@ class FiremonAPI(object):
         password (str): Firemon web password
 
     Keyword Arguments:
-        timeout (int): timeout value for Requests Session(). (default: 20)
+        timeout (int): seconds to wait for the server to connect, and then between bytes of its reply, on every request. A server that takes longer than this to start answering raises a timeout. Not a limit on the whole call. ``None`` waits without limit. (default: 20)
         verify (optional): Requests verify ssl cert (bool) or a path (str) to PEM certificate. (default: ``True``)
         cert (optional): if String, path to ssl client cert file (.pem). If Tuple, ('cert', 'key') pair. ex: openssl x509 -in <(openssl s_client -connect {SERVER}:{PORT} -prexit 2>/dev/null) > {SERVER}.pem
         domain_id (int): the domain.
@@ -50,9 +50,9 @@ class FiremonAPI(object):
         Import the API
 
         >>> import firemon_api as fmapi
-        >>> fm = fmapi.api('redfin-aio').auth('user', 'password')
+        >>> fm = fmapi.api('fm.example.com').auth('user', 'password')
         >>> fm
-        <Firemon(url='https://redfin-aio', version='10.0.0')>
+        <Firemon(url='https://fm.example.com', version='10.0.0')>
 
         >>> fm.sm.dp.all()
 
@@ -66,7 +66,7 @@ class FiremonAPI(object):
 
         >>> import requests
         >>> import firemon_api as fmapi
-        >>> fm = fmapi.api('gizmo').auth('username', 'password')
+        >>> fm = fmapi.api('fm.example.com').auth('username', 'password')
         >>> s = requests.Session()
         >>> s.auth = ('foo', 'bar')
         >>> s.verify = False
@@ -97,6 +97,7 @@ class FiremonAPI(object):
         self.session.headers.update(self.default_headers)
         self.session.verify = self.verify
         self.session.cert = self.cert
+        # Not read by requests: Request picks it up and passes it on each call.
         self.session.timeout = self.timeout
         if proxy:
             self.session.proxies = {"http": proxy, "https": proxy}
@@ -176,7 +177,6 @@ class FiremonAPI(object):
             session=self.session,
         ).post_cpl_auth(data=payload)
         self._cpl_cookies = r.cookies
-        log.debug(r.json())
 
         from firemon_api.apps import ControlPanel
 
@@ -272,7 +272,7 @@ class FiremonAPI(object):
             self._host = p_host.netloc.split(":")[0]
             self._base_url = f"{p_host.scheme}://{p_host.netloc}"
         else:
-            self._host = host           
+            self._host = host
             self._base_url = f"https://{host}"
         try:
             socket.gethostbyname(self._host)

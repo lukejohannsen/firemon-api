@@ -27,7 +27,7 @@ class DeviceGroup(Record):
 
         >>> dg = fm.sm.devicegroups.get("my group")
         >>> dg.devices()
-        [<Device(F5-V13-1)>, <Device(NS-5XP)>, <Device(cp-r8030-fw-d1-2)>]
+        [<Device(F5-V13-1)>, <Device(NS-5XP)>, <Device(CP-R80-1)>]
     """
 
     _ep_name = "devicegroup"

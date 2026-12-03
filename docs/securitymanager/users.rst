@@ -14,7 +14,7 @@ Return a list of all the devices currently configured on the SIP instance.
 ::
 
     >>> fm.sm.users.all()
-    [<User(dc_9-12-0-aio)>, <User(firemon)>, <User(nd_9-12-0-aio)>, <User(workflow)>]
+    [<User(dc_fm)>, <User(firemon)>, <User(nd_fm)>, <User(workflow)>]
 
 
 **Filter**
@@ -23,8 +23,8 @@ The filter method uses the APIs specific filter fields.
 
 ::
 
-    >>> fm.sm.users.filter('aio')
-    [<User(dc_9-12-0-aio)>, <User(nd_9-12-0-aio)>]
+    >>> fm.sm.users.filter('_fm')
+    [<User(dc_fm)>, <User(nd_fm)>]
 
 
 **Get**

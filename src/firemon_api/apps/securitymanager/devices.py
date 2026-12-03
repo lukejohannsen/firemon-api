@@ -5,7 +5,6 @@ from urllib.parse import quote
 from typing import Literal
 from typing import Optional
 
-
 # Local packages
 from firemon_api.core.app import App
 from firemon_api.core.api import FiremonAPI

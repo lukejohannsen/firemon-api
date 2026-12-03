@@ -271,7 +271,13 @@ class DevicePacks(Endpoint):
             >>> path = '/path/to/file/srx.jar'
             >>> fm.sm.dp.upload((fn, open(path, 'rb'))
         """
-        files = {"devicepack.jar": file}
+        # The server reads the jar from the multipart part named "file".
+        jar_type = "application/java-archive"
+        if isinstance(file, tuple) and len(file) == 2:
+            file = (*file, jar_type)
+        elif not isinstance(file, tuple):
+            file = ("devicepack.jar", file, jar_type)
+        files = {"file": file}
         filters = {"overwrite": True}
 
         req = Request(

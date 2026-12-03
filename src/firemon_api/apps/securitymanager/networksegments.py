@@ -2,7 +2,6 @@
 import logging
 from typing import List
 
-
 # Local packages
 from firemon_api.core.app import App
 from firemon_api.core.api import FiremonAPI
@@ -10,7 +9,6 @@ from firemon_api.core.endpoint import Endpoint
 from firemon_api.core.errors import SecurityManagerError
 from firemon_api.core.response import Record, BaseRecord
 from firemon_api.core.query import Request
-
 
 log = logging.getLogger(__name__)
 

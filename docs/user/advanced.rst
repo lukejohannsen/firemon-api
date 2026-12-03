@@ -13,7 +13,7 @@ and a ``session``. If the one provided is not working as expected just bring you
 
     >>> import requests
     >>> import firemon_api as fmapi
-    >>> fm = fmapi.api('gizmo').auth('username', 'password')
+    >>> fm = fmapi.api('fm.example.com').auth('username', 'password')
     >>> s = requests.Session()
     >>> s.auth = ('foo', 'bar')
     >>> s.verify = False
@@ -42,7 +42,7 @@ Once the dynamic functions are created they are accessed via the ``exec`` attrib
     >>> import firemon_api as fmapi
     >>> fmapi.disable_warnings()
     >>> fmapi.add_stderr_logger()
-    >>> fm = fmapi.api('saffron', verify=False).auth('firemon', 'firemon')
+    >>> fm = fmapi.api('fm.example.com', verify=False).auth('firemon', 'firemon')
     >>> fm.sm.get_api()
     >>> fm.sm.exec.getVersion()
     {'fmosVersion': '10.0.0', 'version': '10.0.0-SNAPSHOT', <snip>

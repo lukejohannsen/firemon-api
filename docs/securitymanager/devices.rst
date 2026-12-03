@@ -14,7 +14,7 @@ Return a list of all the devices currently configured on the SIP instance.
 ::
 
     >>> fm.sm.devices.all()
-    [<Device(asa-2961.lab.firemon.com)>, <Device(ASA5505-8-3-2)>, <Device(ASA5525_admin)>, <Device(ASA5525_ciscofw2)>, <Device(ASA5525_fm-dev-net-op1-v01i)>, <Device(asav22-67)>,...]
+    [<Device(asa-1.example.com)>, <Device(ASA5505-8-3-2)>, <Device(ASA5525_admin)>, <Device(ASA5525_context2)>, <Device(ASA5525_context1)>, <Device(ASAv-1)>,...]
 
 
 **Filter**
@@ -25,9 +25,9 @@ error of required parameters. Most do not require exact information - partial is
 ::
 
     >>> fm.sm.devices.filter(mgmtip='192.168.200')
-    [<Device(asa-2961.lab.firemon.com)>]
+    [<Device(asa-1.example.com)>]
     >>> fm.sm.devices.filter(vendors='Cisco')
-    [<Device(asa-2961.lab.firemon.com)>, <Device(ASA5505-8-3-2)>, <Device(ASA5525_admin)>, <Device(ASA5525_ciscofw2)>, <Device(ASA5525_fm-dev-net-op1-v01i)>...]
+    [<Device(asa-1.example.com)>, <Device(ASA5505-8-3-2)>, <Device(ASA5525_admin)>, <Device(ASA5525_context2)>, <Device(ASA5525_context1)>...]
 
 
 **Get**
@@ -39,7 +39,7 @@ name also works.
 
     >>> dev = fm.sm.devices.get(44)
     >>> dev
-    <Device(asa-2961.lab.firemon.com)>
+    <Device(asa-1.example.com)>
     >>> dev = fm.sm.devices.get('vSRX-3')
     >>> dev
     <Device(vSRX-3)>
@@ -94,7 +94,7 @@ to assist in getting on the needed data which can be modified and reloaded.
     >>> pprint.pprint(dev.dump())
     {'children': [],
     'collectorGroupId': 'c2882aff-2bf3-4f21-b40c-07581d8e021c',
-    'collectorGroupName': 'goldfin-9-8-4-aio.lab.firemon.com-Group',
+    'collectorGroupName': 'fm.example.com-Group',
     'description': 'Packet denier',
     <snip>...
 
@@ -114,7 +114,7 @@ serialize and compare changes.
     >>> pprint.pprint(dev.dump())
     {'children': [],
     'collectorGroupId': 'c2882aff-2bf3-4f21-b40c-07581d8e021c',
-    'collectorGroupName': 'goldfin-9-8-4-aio.lab.firemon.com-Group',
+    'collectorGroupName': 'fm.example.com-Group',
     'description': 'A very special ASA',
     <snip>...
 
@@ -242,7 +242,7 @@ include some of the previously noted information.
                     {'score': 0,
                     'tests': [{'resultDetails': 'A data collector group has been '
                                                 'assigned to this device '
-                                                '(goldfin-9-8-4-aio.lab.firemon.com-Group)',
+                                                '(fm.example.com-Group)',
                                 'score': 0,
                                 'type': 'COLLECTOR_GROUP_ASSIGNED'}],
                     'type': 'COLLECTOR_GROUP_ASSIGNED'}],
@@ -261,7 +261,7 @@ raw file data and all normalized data.
     >>> rev = dev.rev_latest_get()
     >>> fn = f"/var/tmp/{rev.deviceName.replace(' ', '_').replace('/', '_')}_rev-{rev.id}.zip"
     >>> fn
-    '/var/tmp/ASAv-9_rev-20.zip'
+    '/var/tmp/ASA-device_rev-20.zip'
     >>> f_zip = rev.export(meta=True)
     >>> with open(fn, "wb") as f:
     ...     f.write(f_zip)

@@ -28,13 +28,13 @@ problem.
 
    >>> import firemon_api as fmapi
    >>> fmapi.disable_warnings()
-   >>> fm = fmapi.api('saffron', verify=False).auth('firemon', 'firemon')
+   >>> fm = fmapi.api('fm.example.com', verify=False).auth('firemon', 'firemon')
    >>> fm
-   <Firemon(url='https://saffron', version='9.12.0')>
+   <Firemon(url='https://fm.example.com', version='9.12.0')>
    >>> for dev in fm.sm.devices.all():
    ...   print(dev.name)
    ...
-   asa-2961.lab.firemon.com
+   asa-1.example.com
    ASA5505-8-3-2
    ciscoASA8dot2
    CSM-2

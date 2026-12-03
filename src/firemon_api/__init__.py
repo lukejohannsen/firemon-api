@@ -6,9 +6,9 @@ firemon-api is a library to assist in writing Python scripts using Firemon.
     Import the API
 
     >>> import firemon_api
-    >>> fm = firemon_api.api('hobbes').auth('firemon', 'firemon')
+    >>> fm = firemon_api.api('fm.example.com').auth('firemon', 'firemon')
     >>> fm
-    <Firemon(host='hobbes', version='8.25.9')>
+    <Firemon(host='fm.example.com', version='8.25.9')>
 
     A list of all device packs installed
 
@@ -22,7 +22,7 @@ firemon-api is a library to assist in writing Python scripts using Firemon.
 
     >>> dev = fm.sm.devices.get(name='my-asa')
 
-    Query the Security Manager device api making a generic request call. 
+    Query the Security Manager device api making a generic request call.
     This same rhyme scheme is available for all the FireMon applications.
 
     >>> json = fm.sm.request(key="device", use_domain=True).get()

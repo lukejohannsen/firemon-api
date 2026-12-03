@@ -32,13 +32,13 @@ Import module. Disable unverfied https certificate warnings. Switch https verifi
 ```
 >>> import firemon_api as fmapi
 >>> fmapi.disable_warnings()
->>> fm = fmapi.api('saffron', verify=False).auth('firemon', 'firemon')
+>>> fm = fmapi.api('fm.example.com', verify=False).auth('firemon', 'firemon')
 >>> fm
-<Firemon(url='https://saffron', version='10.0.0')>
+<Firemon(url='https://fm.example.com', version='10.0.0')>
 >>> for dev in fm.sm.devices.all():
 ...   print(dev.name)
 ...
-asa-2961.lab.firemon.com
+asa-1.example.com
 ASA5505-8-3-2
 ciscoASA8dot2
 CSM-2

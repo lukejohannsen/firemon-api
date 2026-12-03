@@ -30,7 +30,7 @@ To create a new ticket the user needs to make a dictionary of values and submit 
     >>> ticket_defaults = {
     ...     "variables": {
     ...         "requesterName": "Ghost In the Machine",
-    ...         "requesterEmail": "example@firemon.com",
+    ...         "requesterEmail": "requester@example.com",
     ...         "summary": "auto created ticket",
     ...         "businessNeed": "For Reasons",
     ...         "applicationOwner": "FireMon Tests",

@@ -6,7 +6,6 @@ import logging
 from typing import Union, Optional
 from urllib.parse import urlencode
 
-
 # third-party
 from requests import Session
 from tenacity import (
@@ -34,6 +33,39 @@ def url_param_builder(param_dict: dict) -> str:
 def calc_pages(pageSize: int, total: int) -> int:
     """Calculate number of pages required for full results set."""
     return int(total / pageSize) + (pageSize % total > 0)
+
+
+# Headers whose value authenticates the caller. Compared in lower case.
+_SECRET_HEADERS = frozenset(
+    {
+        "authorization",
+        "proxy-authorization",
+        "cookie",
+        "set-cookie",
+        "x-fm-auth-token",
+    }
+)
+
+
+def _redact_headers(headers) -> dict:
+    """Headers as a dict that is safe to log.
+
+    The names are kept so a reader can see what was sent; the value of each
+    header in `_SECRET_HEADERS` is replaced.
+    """
+    return {
+        name: "<redacted>" if name.lower() in _SECRET_HEADERS else value
+        for name, value in headers.items()
+    }
+
+
+def _body_size(body) -> str:
+    """The size of a request body, for a log line that must not carry it."""
+    try:
+        return f"{len(body)} bytes"
+    except TypeError:
+        # A stream or a generator has no length until it is read.
+        return "not shown, length unknown"
 
 
 class RequestError(FiremonApiError):
@@ -78,7 +110,7 @@ class Request(object):
         key (str, optional): append to base to make up full url
         headers (dict, optional): specific headers to over ride session headers
         cookies (dict, optional):
-        trailing_slash (bool): Ensure a trailing slash for `self.url`retry_count (int): number of times to retry request call for any error except `RequestError`. Helps with flakey connections.
+        trailing_slash (bool): Ensure a trailing slash for `self.url`
 
     """
 
@@ -97,6 +129,9 @@ class Request(object):
         self.session = session
         self.filters = filters
         self.verify = session.verify
+        # requests reads no timeout from a session, so it is passed on every
+        # call. A caller's own session may not have the attribute: no timeout.
+        self.timeout = getattr(session, "timeout", None)
         self.key = self.normalize_key(key) if key else None
         self.url = self.base if not key else f"{self.base}/{key}"
         self.headers = headers
@@ -114,16 +149,45 @@ class Request(object):
             return key.lstrip("/")
         return key
 
-    # Retry using tenacity
+    def _make_call(
+        self,
+        verb: str = "get",
+        url_override: Optional[str] = None,
+        add_params: Optional[dict] = None,
+        json: Optional[dict] = None,
+        data: Optional[dict] = None,
+        files: list = None,
+    ) -> RequestResponse:
+        """Send one call: a get up to five times, anything else once.
+
+        A get changes nothing, so it is safe to ask again when the connection
+        fails. A post, put or delete may have reached the server before the
+        failure; sending it again could apply it twice, so its error is raised
+        to the caller, who knows whether repeating it is safe.
+        """
+        send = self._send_with_retry if verb == "get" else self._send
+        return send(
+            verb=verb,
+            url_override=url_override,
+            add_params=add_params,
+            json=json,
+            data=data,
+            files=files,
+        )
+
+    # Retry using tenacity. An error reply (RequestError) is never retried:
+    # the server answered, and asking again gets the same answer.
     @retry(
-        # retry=retry_if_exception_type(ConnectionError),
         retry=retry_if_not_exception_type(RequestError),
         wait=wait_exponential(multiplier=1, min=4, max=10),
         stop=stop_after_attempt(5),
         before_sleep=before_sleep_log(log, logging.INFO),
         reraise=True,
     )
-    def _make_call(
+    def _send_with_retry(self, **call) -> RequestResponse:
+        return self._send(**call)
+
+    def _send(
         self,
         verb: str = "get",
         url_override: Optional[str] = None,
@@ -136,7 +200,10 @@ class Request(object):
             headers = self.headers
         else:
             if verb in ("post") and files:
-                headers = {"Content-Type": "multipart/form-data"}
+                # No Content-Type: requests adds multipart/form-data with the
+                # boundary the server needs to split the parts. Setting the
+                # type by hand leaves the boundary out and the server refuses.
+                headers = {}
             elif verb in ("post", "put"):
                 headers = {"Content-Type": "application/json;"}
             else:
@@ -158,6 +225,7 @@ class Request(object):
             files=files,
             verify=self.verify,
             cookies=self.cookies,
+            timeout=self.timeout,
         )
 
         log.debug(f"{verb.upper()}: {resp.url}, HTTP CODE: {resp.status_code}")
@@ -176,11 +244,13 @@ class Request(object):
                 else:
                     return True
         else:
-            log.debug(f"Request HEADERS {resp.request.headers}")  # sent headers
+            # Never the header values that authenticate, and never the body:
+            # for a login or a device record the body is the credential.
+            log.debug(f"Request HEADERS {_redact_headers(resp.request.headers)}")
             if resp.request.body:
-                log.debug(f"Request Body: \n{resp.request.body}")
+                log.debug(f"Request Body: {_body_size(resp.request.body)}")
             log.debug(f"Response URL: {resp.url}")
-            log.debug(f"Response Headers: \n{resp.headers}")
+            log.debug(f"Response Headers: \n{_redact_headers(resp.headers)}")
             log.debug(f"Response Text: {resp.text}")
             raise RequestError(resp)
 
@@ -305,7 +375,9 @@ class Request(object):
         """
         log.info(f"GET: {self.url}")
 
-        resp = getattr(self.session, "get")(self.url, verify=self.verify)
+        resp = getattr(self.session, "get")(
+            self.url, verify=self.verify, timeout=self.timeout
+        )
         if resp.ok:
             return resp.content
         else:
@@ -315,7 +387,9 @@ class Request(object):
         """Authorize to the Control Panel and get Cookie Jar"""
         log.info(f"POST: {self.url}")
 
-        resp = getattr(self.session, "post")(self.url, data=data, verify=self.verify)
+        resp = getattr(self.session, "post")(
+            self.url, data=data, verify=self.verify, timeout=self.timeout
+        )
         if resp.ok:
             return resp
         else:
