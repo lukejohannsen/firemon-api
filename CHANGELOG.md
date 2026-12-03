@@ -7,6 +7,14 @@ Releases up to 0.3.12 were made before this file existed.
 
 ## Unreleased
 
+## 0.3.14
+
+- **0.3.14 is the code the 0.3.13 section below describes.** Two different builds were
+  published as 0.3.13. The one on PyPI was made from earlier code: it has user tags but
+  none of the other changes listed under 0.3.13 (the upload fixes, request timeouts,
+  retrying only a `get`, and keeping credentials out of the debug log). Nothing else
+  changes. Install 0.3.14 to be sure of getting every change below.
+
 ## 0.3.13
 
 - **File uploads now send a valid multipart header.** A call that posted files set
